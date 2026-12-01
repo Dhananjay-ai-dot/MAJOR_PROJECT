@@ -14,7 +14,7 @@ module.exports.createReview = async (req,res,next)=>{
     await newReview.save();//save review in database
     await listing.save(); //call .save() to make changes in existing document
     req.flash("success" , "New Review created!");
-    res.redirect(`/listings/${listing._id}`);
+    res.redirect(`/${listing._id}`);
     
 };
 
@@ -24,5 +24,5 @@ module.exports.destroyReview =async (req,res,next)=>{
     await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}}); //find in listing array of reviews , delete and update
     await Review.findByIdAndDelete(reviewId);
     req.flash("success" , "Review deleted!");
-    res.redirect(`/listings/${id}`);
+    res.redirect(`/${id}`);
 }

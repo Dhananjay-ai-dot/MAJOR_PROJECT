@@ -1,154 +1,245 @@
+
 const Listing = require("../models/listing.js");
-const axios = require("axios"); 
+const axios = require("axios");
+const mongoose = require("mongoose");
 
-
-module.exports.index = async (req,res,next)=>{ //index is function we created
-    const allListings = await Listing.find({});
-        res.render("listings/index.ejs",{allListings});
+// Escape special characters in search/category values
+const escapeRegex = (value) => {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 
-module.exports.renderNewForm = async(req,res)=>{
+// INDEX ROUTE - SHOW ALL LISTINGS
+module.exports.index = async (req, res) => {
+
+    let { category, search } = req.query;
+
+    let query = {};
+
+    // CATEGORY FILTER (case-insensitive exact match)
+    if (category) {
+        query.category = {
+            $regex: `^${escapeRegex(category)}$`,
+            $options: "i"
+        };
+    }
+
+    // SEARCH FILTER
+    if (search && search.trim()) {
+        query.title = {
+            $regex: escapeRegex(search.trim()),
+            $options: "i"
+        };
+    }
+
+    // FETCH LISTINGS
+    const allListings = await Listing.find(query);
+
+    // DEBUG INFORMATION
+    console.log("Selected category:", category || "All");
+    console.log("Listings found:", allListings.length);
+
+    res.render("listings/index.ejs", {
+        allListings,
+        category,
+        search
+    });
+};
+
+
+// RENDER NEW LISTING FORM
+module.exports.renderNewForm = async (req, res) => {
     console.log(req.user);
     res.render("listings/new.ejs");
-}
+};
 
-module.exports.showListing = async (req, res,next) => {
+
+// SHOW LISTING
+module.exports.showListing = async (req, res, next) => {
+
     let { id } = req.params;
-    const listing = await Listing.findById(id)
-    .populate({
-        path:"reviews", //with each review author must come in nested
-        populate:{
-            path:"author", //nested populate author 
-        },
-    })
-    .populate("owner");//all owner info will come with review 
-    
-    if (!listing) {  // ← add this check
-        req.flash("error", "Listing you requested does not exist!");
-        return res.redirect("/listings");
+
+    if (!mongoose.isValidObjectId(id)) {
+        req.flash("error", "Invalid listing ID!");
+        return res.redirect("/");
     }
-    console.log(listing);
+
+    const listing = await Listing.findById(id)
+        .populate({
+            path: "reviews",
+            populate: {
+                path: "author"
+            }
+        })
+        .populate("owner");
+
+    if (!listing) {
+        req.flash("error", "Listing you requested does not exist!");
+        return res.redirect("/");
+    }
+
     res.render("listings/show.ejs", { listing });
 };
 
 
+// CREATE NEW LISTING
+module.exports.createListing = async (req, res, next) => {
 
-module.exports.createListing = async (req,res,next)=>{
-    let url =req.file.path;
+    let url = req.file.path;
     let filename = req.file.filename;
 
-    //let{title,desc,country,price....} = req.body
-     const newListing =new Listing(req.body.listing); //created listing as obejct ,& title,desc..etc as key (see in new.ejs)
-     newListing.owner = req.user._id ; //new listing owner must be current user id
-     newListing.image = {url,filename}; //add values in newListing.image
-     
-     // 🗺️ Geocoding — convert location text to coordinates
-  try {
-    const geoResponse = await axios.get(
-      "https://nominatim.openstreetmap.org/search",
-      {
-        params: {
-            q:`${req.body.listing.location} ${req.body.listing.country}`,
-          format: "json",
-          limit: 1,
-        },
-        headers: {
-          "User-Agent": "WanderLust/1.0" // required by Nominatim!
+    const newListing = new Listing(req.body.listing);
+
+    newListing.owner = req.user._id;
+    newListing.image = { url, filename };
+
+    // GEOCODING
+    try {
+
+        const geoResponse = await axios.get(
+            "https://nominatim.openstreetmap.org/search",
+            {
+                params: {
+                    q: `${req.body.listing.location} ${req.body.listing.country}`,
+                    format: "json",
+                    limit: 1
+                },
+                headers: {
+                    "User-Agent": "WanderLust/1.0"
+                }
+            }
+        );
+
+        const geoData = geoResponse.data[0];
+
+        if (geoData) {
+            newListing.geometry = {
+                type: "Point",
+                coordinates: [
+                    parseFloat(geoData.lon),
+                    parseFloat(geoData.lat)
+                ]
+            };
         }
-      }
-    );
-    console.log(geoResponse.data);
-    
-    const geoData = geoResponse.data[0];
-    if (geoData) {
-      newListing.geometry = {
-        type: "Point",
-        coordinates: [parseFloat(geoData.lon), parseFloat(geoData.lat)]
-      };
-    }
-  } catch (err) {
-    console.log("Geocoding failed:", err.message);
-    // listing will still save, just without coordinates
-  }
 
-     await newListing.save(); //save listing
-     req.flash("success" , "new listing created!"); //using flash message
-     res.redirect("/listings");
+    } catch (err) {
+        console.log("Geocoding failed:", err.message);
+    }
+
+    await newListing.save();
+
+    req.flash("success", "New listing created!");
+
+    res.redirect("/");
 };
 
-module.exports.renderEditListing = async(req,res,next)=>{
-    let {id}= req.params ;
+
+// RENDER EDIT LISTING FORM
+module.exports.renderEditListing = async (req, res, next) => {
+
+    let { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+        req.flash("error", "Invalid listing ID!");
+        return res.redirect("/");
+    }
+
     const listing = await Listing.findById(id);
-    if(!listing){
-        req.flash("error","Listing you requested");
-        res.render("/listings");
+
+    if (!listing) {
+        req.flash("error", "Listing not found!");
+        return res.redirect("/");
     }
 
-    let originalImageUrl = listing.image.url; //extracting image url
-    //decreasing pixels of edit image => ** Claudinary image transformation **
-    originalImageUrl = originalImageUrl.replace("/upload", "/upload/w_250");
-    res.render("listings/edit.ejs",{listing,originalImageUrl});
+    let originalImageUrl = listing.image.url;
+
+    originalImageUrl = originalImageUrl.replace(
+        "/upload",
+        "/upload/w_250"
+    );
+
+    res.render("listings/edit.ejs", {
+        listing,
+        originalImageUrl
+    });
 };
 
-module.exports.updateListing = async (req,res,next) => {
-  let {id}= req.params ;
 
-  let listing = await Listing.findByIdAndUpdate(
-      id,
-      {...req.body.listing},
-      { new: true }
-  );
+// UPDATE LISTING
+module.exports.updateListing = async (req, res, next) => {
 
-  // ✅ geocode updated location
-  try {
-      const geoResponse = await axios.get(
-          "https://nominatim.openstreetmap.org/search",
-          {
-              params: {
-                  q: `${req.body.listing.location} ${req.body.listing.country}`,
-                  format: "json",
-                  limit: 1
-              },
-              headers: {
-                  "User-Agent": "WanderLust/1.0"
-              }
-          }
-      );
+    let { id } = req.params;
 
-      const geoData = geoResponse.data[0];
+    let listing = await Listing.findByIdAndUpdate(
+        id,
+        { ...req.body.listing },
+        { new: true }
+    );
 
-      if (geoData) {
-          listing.geometry = {
-              type: "Point",
-              coordinates: [
-                  parseFloat(geoData.lon),
-                  parseFloat(geoData.lat)
-              ]
-          };
-      }
+    if (!listing) {
+        req.flash("error", "Listing not found!");
+        return res.redirect("/");
+    }
 
-  } catch (err) {
-      console.log("Geocoding failed:", err.message);
-  }
+    // UPDATE GEOCODING
+    try {
 
-  // image update
-  if(typeof req.file !== "undefined") {
-      let url = req.file.path;
-      let filename = req.file.filename;
-      listing.image = { url , filename };
-  }
+        const geoResponse = await axios.get(
+            "https://nominatim.openstreetmap.org/search",
+            {
+                params: {
+                    q: `${req.body.listing.location} ${req.body.listing.country}`,
+                    format: "json",
+                    limit: 1
+                },
+                headers: {
+                    "User-Agent": "WanderLust/1.0"
+                }
+            }
+        );
 
-  await listing.save();
+        const geoData = geoResponse.data[0];
 
-  req.flash("success" , "Listing Updated!");
-  res.redirect(`/listings/${id}`);
+        if (geoData) {
+            listing.geometry = {
+                type: "Point",
+                coordinates: [
+                    parseFloat(geoData.lon),
+                    parseFloat(geoData.lat)
+                ]
+            };
+        }
+
+    } catch (err) {
+        console.log("Geocoding failed:", err.message);
+    }
+
+    // UPDATE IMAGE
+    if (req.file) {
+        listing.image = {
+            url: req.file.path,
+            filename: req.file.filename
+        };
+    }
+
+    await listing.save();
+
+    req.flash("success", "Listing Updated!");
+
+    res.redirect(`/${id}`);
 };
 
-module.exports.destroyListing = async(req,res,next)=>{
-    let {id} = req.params;
+
+// DELETE LISTING
+module.exports.destroyListing = async (req, res, next) => {
+
+    let { id } = req.params;
+
     let deletedListing = await Listing.findByIdAndDelete(id);
+
     console.log(deletedListing);
-    req.flash("success" , "Listing Deleted!");
-    res.redirect("/listings");
-}
+
+    req.flash("success", "Listing Deleted!");
+
+    res.redirect("/");
+};

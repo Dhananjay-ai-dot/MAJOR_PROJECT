@@ -24,6 +24,8 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
+
+
 const dbUrl = process.env.ATLASDB_URL;
 
 main().then(()=>{
@@ -97,6 +99,7 @@ app.use((req,res,next)=>{
     res.locals.success = req.flash("success") ; //key => save in res.locals.message
     res.locals.error = req.flash("error") ;
     res.locals.currentUser = req.user ; //created currentUser variable to store req.user information(for signin,logout,signup)
+    res.locals.path = req.path; 
     // console.log(res.locals.success);
     next();
 });
@@ -129,10 +132,11 @@ app.use("/", listingRouter);
 app.use("/:id/reviews", reviewRouter);
 
 
-
 //for payments => razorpay
 const paymentRoutes = require("./routes/payment");
+const profileRoutes = require("./routes/profile");
 app.use("/", paymentRoutes);
+app.use("/", profileRoutes);
 
 app.use((req, res, next) => {
     console.log("❌ 404 URL:", req.originalUrl);

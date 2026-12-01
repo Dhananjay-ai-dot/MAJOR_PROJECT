@@ -8,6 +8,14 @@ module.exports.listingSchema = Joi.object({
         country:Joi.string().required(),
         price:Joi.number().required().min(0),
         image: Joi.string().allow("",null),
+
+        category: Joi.string().optional(),
+
+        socialLinks: Joi.object({
+            facebook: Joi.string().allow("", null),
+            instagram: Joi.string().allow("", null),
+            linkedin: Joi.string().allow("", null)
+        }).optional()
     }).required()
 });
 

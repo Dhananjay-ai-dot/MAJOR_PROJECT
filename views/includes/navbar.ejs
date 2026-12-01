@@ -1,71 +1,167 @@
 <style>
-  .search-btn{
-    background-color: #fe424d;
-    color:#fff;
-    border-radius: 25px;
-    padding:0 1rem 0 1rem;
+  .brand-logo {
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: #ff385c; /* Airbnb red */
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
-  .search-btn:hover{
-    background-color: #fe424d;
-    color:#fff;
+  
+  .logo-icon {
+    background: #ff385c;
+    color: white;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 0.9rem;
   }
-  .search-btn i{
-    display:inline;
-    margin-right: 0.5rem;
+  
+  .navbar-brand:hover {
+    transform: scale(1.05);
+    transition: 0.2s;
   }
-  .search-input{
-    border-radius: 25px;
-    padding:0.5rem 3rem 0.5rem 3rem;
+  
+  /* LOGO CONTAINER */
+  .brand-tourify {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
   }
-</style>
-
-
-
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="/"><i class="fa-regular fa-compass"></i></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <div class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" href="/">Explore</a>
-          </li>
+  
+  /* MODERN LOGO BOX */
+  .logo-box {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #ff385c, #ff6b6b);
+    border-radius: 12px;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* ICON */
+  .logo-svg {
+    width: 20px;
+    height: 20px;
+    fill: white;
+  }
+  
+  /* LOGO TEXT */
+  .logo-text {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.3px;
+    color: #ff385c;
+  }
+  
+  /* HOVER */
+  .brand-tourify:hover {
+    transform: scale(1.05);
+    transition: 0.25s ease;
+  }
+  
+  .nav-link {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #3D3020 !important;
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s ease;
+  }
+  
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 3px;
+    bottom: -10px;
+    left: 0;
+    background-color: #ff385c;
+    transition: width 0.3s ease;
+  }
+  
+  .nav-link:hover {
+    color: #ff385c !important;
+  }
+  
+  .nav-link:hover::after {
+    width: 100%;
+  }
+  
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #eee;
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: 0.2s;
+  }
+  
+  .user-profile:hover {
+    background: #f7f7f7;
+  }
+  </style>
+  
+    <nav class="navbar navbar-expand-md bg-white border-bottom sticky-top">
+      <div class="container-fluid">
+  
+        <!-- LEFT: LOGO -->
+        <a class="navbar-brand brand-tourify" href="/">
+          <div class="logo-box">
+            <svg viewBox="0 0 24 24" class="logo-svg">
+              <path d="M3 18L9 8l3 4 3-5 6 11H3z"/>
+            </svg>
+          </div>
+  
+          <span class="logo-text">
+            <% if(path.startsWith("/profile")) { %>
+              My Account
+            <% } else { %>
+              Tourify
+            <% } %>
+          </span>
+        </a>
+  
+        <!-- CENTER: MAIN LINKS -->
+        <div class="mx-auto d-flex gap-4">
+          <a class="nav-link fw-semibold" href="/">Explore</a>
+          <a class="nav-link fw-semibold" href="/new">Add your home</a>
+          <a class="nav-link fw-semibold" href="/about">About</a>
         </div>
-        
-        <div class="navbar-nav ms-auto">
-          <form class="d-flex" role="search">
-            <input class="form-control me-2 search-input" type="search" placeholder="Search destinations" />
-            <button class="btn search-btn" type="submit">
-              <i class="fa-solid fa-magnifying-glass"></i>Search</button>
-            
-          </form>
-        </div>
-
-        <div class="navbar-nav ms-auto mb-2 mb-lg-0"> 
-          <li class="nav-item"></li>
-            <a class="nav-link" href="/new" role="button">
-              Add your home
-            </a>
-          </li>
+  
+        <!-- RIGHT: AUTH -->
+        <div class="d-flex gap-3 align-items-center">
+  
           <% if(!currentUser) { %>
-          <li class="nav-item">
-            <a class="nav-link"  href="/signup"><b>Signup</b></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/login"><b>Login</b></a>
-          </li>
-          <%}%>
+            <a class="btn px-1" href="/login"><b>Login</b></a>
+            <a class="btn btn-danger rounded-pill px-3" href="/signup">Signup</a>
+          <% } %>
+  
           <% if(currentUser) { %>
-          <li class="nav-item">
-            <a class="nav-link" href="/logout" role="button">
-            <b>Logout</b>
+  
+            <!-- USER NAME -->
+            <a href="/profile" class="user-profile">
+              <i class="fa-regular fa-user"></i>
+              <span>
+                <%= currentUser.username.length > 10
+                    ? currentUser.username.slice(0,10) + "..."
+                    : currentUser.username %>
+              </span>
             </a>
-          </li>
-          <%}%>
-          
+  
+          <% } %>
+  
         </div>
+  
       </div>
-    </div>
-  </nav>
+    </nav>

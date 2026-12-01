@@ -1,23 +1,37 @@
-const mongoose = require("mongoose");
-const initData = require("./data.js");
-const Listing= require("../models/listing.js");
 
-main().then(()=>{
-    console.log("conneected to db");
-}).catch((err)=>{
-    console.log(err);
-});
+const mongoose = require("mongoose");
+require("dotenv").config();
+
+const Listing = require("../models/listing.js");
+const initData = require("./data.js");
+
+const DB_URL =
+    process.env.ATLASDB_URL ||
+    process.env.MONGO_URL ||
+    process.env.DB_URL;
+
 async function main() {
-    await mongoose.connect('mongodb://127.0.0.1:27017/wanderlust');
+    if (!DB_URL) {
+        throw new Error("Database URL not found in .env file");
+    }
+
+    await mongoose.connect(DB_URL);
+    console.log("Connected to database");
+
+    // Remove old sample listings
+    await Listing.deleteMany({});
+    console.log("Old listings deleted");
+
+    // Insert all 15 new listings
+    const insertedListings = await Listing.insertMany(initData.data);
+
+    console.log(`${insertedListings.length} listings inserted successfully`);
+
+    await mongoose.connection.close();
 }
 
-const initDB =async () =>{
-    await Listing.deleteMany({}); //delete everything that exist in db
-    //just before storing data in db
-    const newData = initData.data.map((obj)=>({ //shortcut=>store owner feature in every dataset in data.js
-        ...obj , owner:"69c1e705cca469ee8f500587"
-    }));
-    await Listing.insertMany(newData); //data is key in sample data(see in data.js)
-    console.log("data was initialized");
-};
-initDB();
+main().catch(async (err) => {
+    console.error(err);
+    await mongoose.connection.close();
+    process.exit(1);
+});

@@ -2,7 +2,7 @@
 <div class="row mt-4">
 <div class="col-8 offset-2">
     <h3>Edit your Listing</h3>
-    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" 
+    <form method="POST" action="/<%=listing._id%>?_method=PUT" 
         noValidate class="needs-validation" enctype="multipart/form-data">
     <div class="mb-3">
         <label for="title" class ="form-label">Title</label>
@@ -37,13 +37,47 @@
         <label for="price" class ="form-label">Price</label>
         <input name="listing[price]" value="<%= listing.price%>" type="number" class="form-control" required>
         <div class = "invalid-feedback">Price must be valid by dhannajay!</div>
-    </div>   
+    </div>  
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select name="listing[category]" class="form-control" required>
+          <option value="">Select category</option>
+          <option <%= listing.category === "Trending" ? "selected" : "" %>>Trending</option>
+          <option <%= listing.category === "Rooms" ? "selected" : "" %>>Rooms</option>
+          <option <%= listing.category === "Iconic cities" ? "selected" : "" %>>Iconic cities</option>
+          <option <%= listing.category === "Mountains" ? "selected" : "" %>>Mountains</option>
+          <option <%= listing.category === "Castles" ? "selected" : "" %>>Castles</option>
+          <option <%= listing.category === "Amazing pools" ? "selected" : "" %>>Amazing pools</option>
+          <option <%= listing.category === "Camping" ? "selected" : "" %>>Camping</option>
+          <option <%= listing.category === "Farms" ? "selected" : "" %>>Farms</option>
+          <option <%= listing.category === "Arctic" ? "selected" : "" %>>Arctic</option>
+          <option <%= listing.category === "Domes" ? "selected" : "" %>>Domes</option>
+          <option <%= listing.category === "Houseboats" ? "selected" : "" %>>Houseboats</option>
+        </select>
+      </div> 
         
     <div class="mb-3 col-md-8">
         <label for="country" class ="form-label">Country</label>
         <input name="listing[country]" value="<%= listing.country%>" type="text" class="form-control" required>
         <div class = "invalid-feedback">Country must be valid by dhannajay!</div>
     </div> 
+    <div class="mb-3">
+        <label class="form-label">Facebook</label>
+        <input type="text" name="listing[socialLinks][facebook]" 
+        value="<%= listing.socialLinks?.facebook %>" class="form-control">
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label">Instagram</label>
+        <input type="text" name="listing[socialLinks][instagram]" 
+        value="<%= listing.socialLinks?.instagram %>" class="form-control">
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label">LinkedIn</label>
+        <input type="text" name="listing[socialLinks][linkedin]" 
+        value="<%= listing.socialLinks?.linkedin %>" class="form-control">
+      </div>
    </div>  
        
     <div class="mb-3 ">

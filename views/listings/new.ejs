@@ -4,7 +4,7 @@
    <div class="col-8 offset-2">
    <br><br>
     <h3>Create a new Listing</h3>
-    <form method ="POST" action="/listings" noValidate class="needs-validation" enctype="multipart/form-data">
+    <form method ="POST" action="/" noValidate class="needs-validation" enctype="multipart/form-data">
         <div class="mb-3">
             <label for="title" class ="form-label">Title</label>
             <input name="listing[title]" placeholder="enter description" type="text" class="form-control" required>
@@ -21,10 +21,27 @@
         </div>
         <div class="mb-3">
             <label for="price" class ="form-label">Price</label>
-            <input name="listing[price]" placeholder="enter price" type="number" class="form-control">
+            <input name="listing[price]" placeholder="enter price" type="number" class="form-control" required>
             <div class = "invalid-feedback">Price must be valid by dhannajay!</div>
             
         </div>
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select name="listing[category]" class="form-control" required>
+              <option value="">Select category</option>
+              <option>Trending</option>
+              <option>Rooms</option>
+              <option>Iconic cities</option>
+              <option>Mountains</option>
+              <option>Castles</option>
+              <option>Amazing pools</option>
+              <option>Camping</option>
+              <option>Farms</option>
+              <option>Arctic</option>
+              <option>Domes</option>
+              <option>Houseboats</option>
+            </select>
+          </div>
       <div class="row">
         <div class="mb-3 col-md-4">
             <label for="country" class ="form-label">Country</label>
@@ -36,6 +53,20 @@
             <input name="listing[location]" placeholder="enter location" type="text" class="form-control">
             <div class = "invalid-feedback">Location must be valid by dhannajay!</div>
         </div>
+        <div class="mb-3">
+            <label class="form-label">Facebook</label>
+            <input type="text" name="listing[socialLinks][facebook]" placeholder="Facebook URL" class="form-control">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Instagram</label>
+            <input type="text" name="listing[socialLinks][instagram]" placeholder="Instagram URL" class="form-control">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">LinkedIn</label>
+            <input type="text" name="listing[socialLinks][linkedin]" placeholder="LinkedIn URL" class="form-control">
+          </div>
        </div>
         <br><br>
         <button class="btn btn-dark add-btn">Add</button>

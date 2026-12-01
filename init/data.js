@@ -1,150 +1,185 @@
 
 const sampleListings = [
   {
-    title: "Cozy Beachfront Cottage",
-    description:
-      "Escape to this charming beachfront cottage for a relaxing getaway. Enjoy stunning ocean views and easy access to the beach.",
+    title: "Luxury Paris Hotel Suite",
+    description: "Elegant hotel suite with beautiful interiors and a memorable city experience.",
     image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b",
+      filename: "paris-hotel",
+      url: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85"
     },
-    price: 1500,
-    location: "Malibu",
-    country: "United States",
+    price: 4200,
+    location: "Paris",
+    country: "France",
+    category: "Iconic cities"
   },
   {
-    title: "Modern Loft in Downtown",
-    description:
-      "Stay in the heart of the city in this stylish loft apartment. Perfect for urban explorers!",
+    title: "Desert Luxury Resort",
+    description: "A relaxing desert escape with beautiful architecture and premium hospitality.",
     image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
-    },
-    price: 1200,
-    location: "New York City",
-    country: "United States",
-  },
-  {
-    title: "Mountain Retreat",
-    description:
-      "Unplug and unwind in this peaceful mountain cabin. Surrounded by nature, it's a perfect place to recharge.",
-    image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1571896349842-33c89424de2d",
-    },
-    price: 1000,
-    location: "Aspen",
-    country: "United States",
-  },
-  {
-    title: "Historic Villa in Tuscany",
-    description:
-      "Experience the charm of Tuscany in this beautifully restored villa.",
-    image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
-    },
-    price: 2500,
-    location: "Florence",
-    country: "Italy",
-  },
-  {
-    title: "Secluded Treehouse Getaway",
-    description:
-      "Live among the treetops in this unique treehouse retreat.",
-    image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4",
-    },
-    price: 800,
-    location: "Portland",
-    country: "United States",
-  },
-  {
-    title: "Beachfront Paradise",
-    description:
-      "Step out of your door onto the sandy beach.",
-    image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9",
-    },
-    price: 2000,
-    location: "Cancun",
-    country: "Mexico",
-  },
-  {
-    title: "Rustic Cabin by the Lake",
-    description:
-      "Spend your days fishing and kayaking on the serene lake.",
-    image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
-    },
-    price: 900,
-    location: "Lake Tahoe",
-    country: "United States",
-  },
-  {
-    title: "Luxury Penthouse with City Views",
-    description:
-      "Indulge in luxury living with panoramic city views.",
-    image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1622396481328-9b1b78cdd9fd",
+      filename: "desert-resort",
+      url: "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=85"
     },
     price: 3500,
-    location: "Los Angeles",
-    country: "United States",
+    location: "Jaisalmer",
+    country: "India",
+    category: "Farms"
   },
   {
-    title: "Ski-In/Ski-Out Chalet",
-    description:
-      "Hit the slopes right from your doorstep.",
+    title: "Luxury Poolside Resort",
+    description: "A beautiful resort stay with a swimming pool and relaxing surroundings.",
     image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1502784444187-359ac186c5bb",
+      filename: "pool-resort",
+      url: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 5500,
+    location: "Bali",
+    country: "Indonesia",
+    category: "Amazing pools"
+  },
+  {
+    title: "Mountain View Hotel",
+    description: "A comfortable mountain retreat with stunning natural surroundings.",
+    image: {
+      filename: "mountain-hotel",
+      url: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 2800,
+    location: "Manali",
+    country: "India",
+    category: "Mountains"
+  },
+  {
+    title: "Lakefront Resort Stay",
+    description: "Enjoy a peaceful stay surrounded by beautiful lake and forest views.",
+    image: {
+      filename: "lake-resort",
+      url: "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 2200,
+    location: "Lake Tahoe",
+    country: "United States",
+    category: "Camping"
+  },
+  {
+    title: "Royal Heritage Hotel",
+    description: "A stylish heritage-inspired stay with elegant rooms and interiors.",
+    image: {
+      filename: "heritage-hotel",
+      url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 4800,
+    location: "Jaipur",
+    country: "India",
+    category: "Castles"
+  },
+  {
+    title: "Premium Deluxe Room",
+    description: "A comfortable deluxe room with modern furniture and premium bedding.",
+    image: {
+      filename: "deluxe-room",
+      url: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 1900,
+    location: "Copenhagen",
+    country: "Denmark",
+    category: "Rooms"
+  },
+  {
+    title: "Arctic Glass Cabin",
+    description: "Experience a unique stay surrounded by snowy landscapes.",
+    image: {
+      filename: "arctic-cabin",
+      url: "https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 7000,
+    location: "Rovaniemi",
+    country: "Finland",
+    category: "Arctic"
+  },
+  {
+    title: "Forest Boutique Resort",
+    description: "A peaceful forest getaway with beautiful wooden architecture.",
+    image: {
+      filename: "forest-resort",
+      url: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 2600,
+    location: "Portland",
+    country: "United States",
+    category: "Camping"
+  },
+  {
+    title: "Luxury Houseboat Stay",
+    description: "Experience a relaxing stay on the beautiful waters of Kashmir.",
+    image: {
+      filename: "houseboat",
+      url: "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 3200,
+    location: "Srinagar",
+    country: "India",
+    category: "Houseboats"
+  },
+  {
+    title: "Modern Glass Villa",
+    description: "A unique architectural stay with beautiful views and modern interiors.",
+    image: {
+      filename: "glass-villa",
+      url: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
     },
     price: 3000,
-    location: "Verbier",
+    location: "Coorg",
+    country: "India",
+    category: "Domes"
+  },
+  {
+    title: "Swiss Alpine Hotel",
+    description: "Enjoy a comfortable mountain hotel surrounded by the Swiss Alps.",
+    image: {
+      filename: "swiss-hotel",
+      url: "https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=1200&q=85"
+    },
+    price: 5200,
+    location: "Zermatt",
     country: "Switzerland",
+    category: "Mountains"
   },
   {
-    title: "Safari Lodge in the Serengeti",
-    description:
-      "Experience the thrill of the wild.",
+    title: "Maldives Beach Resort",
+    description: "A tropical resort experience with beautiful ocean views.",
     image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e",
+      filename: "maldives-resort",
+      url: "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1200&q=85"
     },
-    price: 4000,
-    location: "Serengeti National Park",
-    country: "Tanzania",
+    price: 4500,
+    location: "Maldives",
+    country: "Maldives",
+    category: "Amazing pools"
   },
   {
-    title: "Historic Canal House",
-    description:
-      "Stay in a piece of history in Amsterdam.",
+    title: "Tokyo City Hotel",
+    description: "A modern city stay close to shopping, restaurants and attractions.",
     image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4",
+      filename: "tokyo-hotel",
+      url: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=85"
     },
-    price: 1800,
-    location: "Amsterdam",
-    country: "Netherlands",
+    price: 2900,
+    location: "Tokyo",
+    country: "Japan",
+    category: "Iconic cities"
   },
   {
-    title: "Private Island Retreat",
-    description:
-      "Have an entire island to yourself.",
+    title: "Countryside Boutique Stay",
+    description: "A peaceful countryside property with beautiful natural surroundings.",
     image: {
-      filename: "listingimage",
-      url: "https://images.unsplash.com/photo-1618140052121-39fc6db33972",
+      filename: "countryside-stay",
+      url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85"
     },
-    price: 10000,
-    location: "Fiji",
-    country: "Fiji",
-  },
+    price: 2100,
+    location: "Nashik",
+    country: "India",
+    category: "Farms"
+  }
 ];
 
-module.exports = { data: sampleListings };// export in form of an object
-  // key : data , value : sampleListening
+module.exports = { data: sampleListings };

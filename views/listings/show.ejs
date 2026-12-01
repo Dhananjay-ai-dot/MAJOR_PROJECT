@@ -1,10 +1,33 @@
 <% layout("layouts/boilerplate")%>
+<style>
+  .success-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  pointer-events: none; 
+}
+
+.success-box {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  text-align: center;
+  width: 400px;
+}
+</style>
 <div class="row mt-4">
-   <div class="col-8 offset-3">
+  <div class="col-10 offset-1">
     
     <h3><%=listing.title%></h3>  
    </div>
-    <div class="card col-6 offset-3 show-card listing-card">
+   <div class="card col-10 offset-1 show-card listing-card">
         <img src="<%=listing.image.url%>" class="card-img-top show-img" alt="listing_image">
         <div class="card-body">
             <br>
@@ -13,14 +36,17 @@
             <p class="card-text"><%=listing.description%></p>
             <br>
             <p class="card-text">&#8377;<%=listing.price%></p>
-            <button class="btn btn-danger mt-2" onclick="openBooking()">
-              Book Now
-            </button>
             <br>
             <p class="card-text"><%=listing.location%></p>
             <br>
             <p class="card-text"><%=listing.country%></p>
          <hr>
+         <div class="text-center">
+          <button class="btn btn-danger mt-2 book-btn" onclick="openBooking()">
+            Book Now
+          </button>
+        </div>
+        <hr>
          
         
         <h4>Where you'll be</h4>
@@ -45,7 +71,7 @@
     <hr>
 <%}%>
 
-    <div class="col-8 offset-3 mb-3">
+  <div class="col-10 offset-1 mb-3"> 
     <% if(currentUser) {%>
         <hr>
       <h4>Leave a Review</h4>
@@ -95,28 +121,37 @@
        <%}%>
      <hr><hr>
 
-       <% if(listing.reviews.length >0) { %>
-       <div class="row">
-        <p><b>All Reviews</b></p>
-       <% for(review of listing.reviews) { %>
-       <div class="card col-6 mb-3">
-        <div class="card h-100">
-       <div class="card-body">
-        <h5 class="card-title">@<%=review.author.username%></h5>
-        <p class="card-text text-warning fs-5">
-            <%= "★".repeat(review.rating) %><%= "☆".repeat(5 - review.rating) %>
-        </p>
-        <p class="card-text"><%=review.comment%></p>
-        
+     <% if(listing.reviews.length > 0) { %>
 
-        <form method="POST" action="/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
-        <button class="btn btn-sm btn-dark mb-1">Delete</button>
-       </form>
-       </div>
-    </div>
-    <%}%>
-    </div>
-    <%}%>
+      <h4 class="mt-3">All Reviews</h4>
+      
+      <div class="row mt-2">
+        <% for(review of listing.reviews) { %>
+      
+          <div class="col-md-6 mb-4">
+            <div class="card p-3 shadow-sm review-card">
+      
+              <h5 class="mb-1">@<%= review.author.username %></h5>
+      
+              <p class="text-warning fs-5 mb-1">
+                <%= "★".repeat(review.rating) %><%= "☆".repeat(5 - review.rating) %>
+              </p>
+      
+              <p class="mb-2"><%= review.comment %></p>
+      
+              <% if(currentUser && review.author._id.equals(currentUser._id)) { %>
+                <form method="POST" action="/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
+                  <button class="btn btn-sm btn-outline-dark">Delete</button>
+                </form>
+              <% } %>
+      
+            </div>
+          </div>
+      
+        <% } %>
+      </div>
+      
+      <% } %>
     <!-- </div>
     <div class="col-6 offset-3 mb-3">
     <h4>Where you'll be</h4>
@@ -130,12 +165,15 @@
     <span class="close" onclick="closeBooking()">&times;</span>
     <h4>Book Your Stay</h4>
     <p>₹<%= listing.price %> / night</p>
+    <label>Select Dates</label>
+    <input 
+     type="text" 
+     id="dateRange" 
+     class="booking-input" 
+     placeholder="Select dates"
+    />
 
-    <label>Check-in</label>
-    <input type="date" id="checkIn" class="form-control mb-2" required>
-
-    <label>Check-out</label>
-    <input type="date" id="checkOut" class="form-control mb-2" required>
+    
 
     <button class="btn btn-success w-100 mt-2" onclick="startPayment()">
       Confirm & Pay
@@ -154,8 +192,15 @@
   }
 
   async function startPayment() {
-    const checkIn = document.getElementById("checkIn").value;
-    const checkOut = document.getElementById("checkOut").value;
+    const dates = document.getElementById("dateRange").value.split(" to ");
+
+    if (dates.length < 2) {
+    alert("Please select check-in and check-out dates.");
+    return;
+    }
+    const checkIn = dates[0];
+    const checkOut = dates[1];
+    
 
     if (!checkIn || !checkOut) {
       alert("Please select check-in and check-out dates.");
@@ -191,9 +236,37 @@
       name: "Wanderlust",
       description: "<%= listing.title %>",
       order_id: order.id,
-      handler: function (response) {
-        alert("Payment successful! Payment ID: " + response.razorpay_payment_id);
-        closeBooking();
+      
+      method: {
+        card: true,
+        netbanking: true,
+        upi: true,
+        wallet: true
+      },
+      
+      handler: async function (response) {
+        await fetch("/confirm-booking", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          credentials: "include", 
+          body: JSON.stringify({
+            checkIn,
+            checkOut,
+            totalPrice: totalAmount,
+            listingId: "<%= listing._id %>"
+          })
+        }
+       );
+
+      closeBooking();
+      document.querySelector(".book-btn").style.display = "none";
+      document.getElementById("successModal").style.display = "flex";
+
+      setTimeout(() => {
+      window.location.href = "/profile/bookings";
+    }, 2000);
       },
       prefill: {
         name: "<%= currentUser ? currentUser.username : '' %>",
@@ -256,9 +329,30 @@ L.marker([coordinates[1], coordinates[0]], { icon: customMarker })
   }
 });
 
-//razorpay
-
 
 </script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  
+    const input = document.getElementById("dateRange");
+  
+    if (input) {
+      flatpickr("#dateRange", {
+       mode: "range",
+       minDate: "today",
+        dateFormat: "d M",
+       showMonths: 2
+});
+    }
+  
+  });
+  </script>
+
+<div id="successModal" class="success-modal">
+  <div class="success-box">
+    <h2>🎉 Booking Confirmed!</h2>
+    <p>Redirecting to your bookings...</p>
+  </div>
+</div>
 
   

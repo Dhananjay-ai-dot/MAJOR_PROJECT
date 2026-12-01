@@ -32,3 +32,38 @@
       modal.style.display = "none";
     }
   };
+  // GST Toggle Functionality
+
+// GST Toggle
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  const taxSwitch = document.getElementById("switchCheckDefault");
+
+  if (!taxSwitch) return;
+
+  function updatePrices() {
+
+      const prices = document.querySelectorAll(".listing-price");
+      const taxInfo = document.querySelectorAll(".tax-info");
+
+      prices.forEach(price => {
+
+          const originalPrice = Number(price.dataset.price);
+
+          const finalPrice = taxSwitch.checked
+              ? originalPrice * 1.18
+              : originalPrice;
+
+          price.textContent = Math.round(finalPrice).toLocaleString("en-IN");
+      });
+
+      taxInfo.forEach(info => {
+          info.style.display = taxSwitch.checked ? "none" : "inline";
+      });
+  }
+
+  taxSwitch.addEventListener("change", updatePrices);
+
+  updatePrices();
+});
