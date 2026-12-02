@@ -31,7 +31,7 @@
         <img src="<%=listing.image.url%>" class="card-img-top show-img" alt="listing_image">
         <div class="card-body">
             <br>
-            <p class="card-text">Owned by:<i><%=listing.owner.username%></i> </p>
+            <p class="card-text">Owned by: <i><%= listing.owner ? listing.owner.username : "Unknown" %></i></p>
             <br>
             <p class="card-text"><%=listing.description%></p>
             <br>
@@ -52,7 +52,7 @@
         <h4>Where you'll be</h4>
         <div 
            id="map"
-            data-coordinates='<%- JSON.stringify(listing.geometry.coordinates) %>'
+            data-coordinates='<%- JSON.stringify(listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates : []) %>'
             data-title="<%= listing.title %>"
             data-location="<%= listing.location %>"
             data-country="<%= listing.country %>"
@@ -61,10 +61,10 @@
         </div>
     
 
-<% if(currentUser && listing.owner._id.equals(currentUser._id)){ %>
+<% if(currentUser && listing.owner && listing.owner._id.equals(currentUser._id)){ %>
     <div class="btns">
     <a href="/<%=listing._id%>/edit" class="btn btn-dark col-2 add-btn offset-3">Edit</a>
-    <form method="POST" action="<%=listing._id%>?_method=DELETE">
+    <form method="POST" action="/<%=listing._id%>?_method=DELETE">
         <button class="btn btn-dark offset-5">Delete</button>
     </form>
     </div>
@@ -131,7 +131,7 @@
           <div class="col-md-6 mb-4">
             <div class="card p-3 shadow-sm review-card">
       
-              <h5 class="mb-1">@<%= review.author.username %></h5>
+              <h5 class="mb-1">@<%= review.author ? review.author.username : "deleted user" %></h5>
       
               <p class="text-warning fs-5 mb-1">
                 <%= "★".repeat(review.rating) %><%= "☆".repeat(5 - review.rating) %>
@@ -139,7 +139,7 @@
       
               <p class="mb-2"><%= review.comment %></p>
       
-              <% if(currentUser && review.author._id.equals(currentUser._id)) { %>
+              <% if(currentUser && review.author && review.author._id.equals(currentUser._id)) { %>
                 <form method="POST" action="/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
                   <button class="btn btn-sm btn-outline-dark">Delete</button>
                 </form>
@@ -152,11 +152,6 @@
       </div>
       
       <% } %>
-    <!-- </div>
-    <div class="col-6 offset-3 mb-3">
-    <h4>Where you'll be</h4>
-    <div id="map"></div>
-    </div> -->
 </div> 
 </div> 
 <!-- BOOKING MODAL -->
@@ -354,5 +349,3 @@ L.marker([coordinates[1], coordinates[0]], { icon: customMarker })
     <p>Redirecting to your bookings...</p>
   </div>
 </div>
-
-  

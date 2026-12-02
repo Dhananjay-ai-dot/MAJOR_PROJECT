@@ -1,57 +1,61 @@
 const express = require("express");
-const router = express.Router({ mergeParams: true }); //handles related requests to listings something
-const wrapAsync = require("../utils/wrapAsync.js");
+const router = express.Router({ mergeParams: true });
 
-const Listing = require("../models/listing.js"); //requiring listing model
-const { isLoggedIn , isOwner ,validateListing} = require("../middleware.js");
+const wrapAsync = require("../utils/wrapAsync.js");
+const Listing = require("../models/listing.js");
+
+const {
+    isLoggedIn,
+    isOwner,
+    validateListing
+} = require("../middleware.js");
 
 const multer = require("multer");
+const { storage } = require("../cloudConfig.js");
 
-const {storage} = require("../cloudConfig.js");
-const upload = multer({ storage});//now multer will store our files in CLOUDINARY STORAGE
-
-
-
-//all listings routes here 
-//replace app=>router
+const upload = multer({ storage });
 
 const listingController = require("../controllers/listings.js");
 
-//index and create route
+// INDEX AND CREATE
 router.route("/")
-  .get(wrapAsync(listingController.index)) //stored backend callback code in CONTROLLER
-  .post(
+    .get(wrapAsync(listingController.index))
+    .post(
+        isLoggedIn,
+        upload.single("listing[image]"),
+        validateListing,
+        wrapAsync(listingController.createListing)
+    );
+
+// NEW LISTING
+router.get(
+    "/new",
     isLoggedIn,
-    upload.single("listing[image]"),
-    validateListing,
-    wrapAsync (listingController.createListing)
+    listingController.renderNewForm
 );
 
-//New Route
-router.get("/new",isLoggedIn ,listingController.renderNewForm);
-
-//Edit route
-router.get("/:id/edit",
+// EDIT LISTING
+router.get(
+    "/:id/edit",
     isLoggedIn,
     isOwner,
-    wrapAsync(listingController.renderEditListing));
-    
-//show,update and delete route
+    wrapAsync(listingController.renderEditListing)
+);
+
+// SHOW, UPDATE AND DELETE
 router.route("/:id")
-.get(wrapAsync(listingController.showListing))
-.put(
-    isLoggedIn,
-    isOwner,
-    upload.single("listing[image]"),
-    validateListing ,
-    wrapAsync(listingController.updateListing)
-)
-.delete(
-    isLoggedIn,
-    wrapAsync(listingController.destroyListing)
-);
+    .get(wrapAsync(listingController.showListing))
+    .put(
+        isLoggedIn,
+        isOwner,
+        upload.single("listing[image]"),
+        validateListing,
+        wrapAsync(listingController.updateListing)
+    )
+    .delete(
+        isLoggedIn,
+        isOwner,
+        wrapAsync(listingController.destroyListing)
+    );
 
-
-  
-
-module.exports = router ; 
+module.exports = router;
