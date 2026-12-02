@@ -42,6 +42,11 @@ router.get(
     wrapAsync(listingController.renderEditListing)
 );
 
+// Ignore browser favicon requests
+router.get("/favicon.ico", (req, res) => {
+    res.status(204).end();
+});
+
 // SHOW, UPDATE AND DELETE
 router.route("/:id")
     .get(wrapAsync(listingController.showListing))

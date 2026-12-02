@@ -21,6 +21,33 @@
   text-align: center;
   width: 400px;
 }
+/* Red price marker */
+.price-marker {
+    position: relative;
+    background: #E63946;
+    color: white;
+    padding: 9px 16px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(230, 57, 70, 0.35);
+    border: 2px solid white;
+}
+
+.price-marker::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 10px solid #E63946;
+}
 </style>
 <div class="row mt-4">
   <div class="col-10 offset-1">
@@ -293,14 +320,25 @@
       attribution: '© OpenStreetMap contributors'
     }).addTo(map);
   
+   
     const customMarker = L.divIcon({
-    html: `<div class="airbnb-marker">₹<%= listing.price %></div>`,
+    html: `<div class="price-marker">₹<%= listing.price %></div>`,
     className: "",
-    iconSize: [80, 30],
-    iconAnchor: [40, 15]
-});
+    iconSize: [90, 44],
+    iconAnchor: [45, 44]
+   });
+
+   L.marker([coordinates[1], coordinates[0]], {
+    icon: customMarker
+  })
+   .addTo(map)
+   .bindPopup(`
+    <b>${mapDiv.dataset.title}</b>
+    <p>📍 ${mapDiv.dataset.location}, ${mapDiv.dataset.country}</p>
+  `);
+
   
-L.marker([coordinates[1], coordinates[0]], { icon: customMarker })
+  L.marker([coordinates[1], coordinates[0]], { icon: customMarker })
   .addTo(map)
   .bindPopup(`
     <b>${mapDiv.dataset.title}</b>

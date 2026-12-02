@@ -3,6 +3,11 @@ const Listing = require("../models/listing.js");
 const axios = require("axios");
 const mongoose = require("mongoose");
 
+// Helper function to escape search text
+const escapeRegex = (value) => {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 // INDEX ROUTE
 module.exports.index = async (req, res) => {
     const { category, search } = req.query;
@@ -11,20 +16,25 @@ module.exports.index = async (req, res) => {
 
     if (category) {
         query.category = {
-            $regex: `^${category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+            $regex: `^${escapeRegex(category)}$`,
             $options: "i"
         };
     }
 
     if (search && search.trim()) {
         query.title = {
-            $regex: search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+            $regex: escapeRegex(search.trim()),
             $options: "i"
         };
     }
 
     const allListings = await Listing.find(query);
-    res.render("listings/index.ejs", { allListings, category, search });
+
+    res.render("listings/index.ejs", {
+        allListings,
+        category,
+        search
+    });
 };
 
 // NEW LISTING FORM
@@ -35,6 +45,8 @@ module.exports.renderNewForm = (req, res) => {
 // SHOW LISTING
 module.exports.showListing = async (req, res) => {
     const { id } = req.params;
+
+    console.log("Requested Listing ID:", id);
 
     if (!mongoose.isValidObjectId(id)) {
         req.flash("error", "Invalid listing ID!");
@@ -55,6 +67,64 @@ module.exports.showListing = async (req, res) => {
         return res.redirect("/");
     }
 
+    // Check whether valid coordinates already exist
+    const coordinates = listing.geometry?.coordinates;
+
+    const hasCoordinates =
+        Array.isArray(coordinates) &&
+        coordinates.length === 2 &&
+        coordinates.every(Number.isFinite) &&
+        (coordinates[0] !== 0 || coordinates[1] !== 0);
+
+    // Automatically find coordinates if missing
+    if (!hasCoordinates) {
+        try {
+            const geoResponse = await axios.get(
+                "https://nominatim.openstreetmap.org/search",
+                {
+                    params: {
+                        q: `${listing.location}, ${listing.country}`,
+                        format: "json",
+                        limit: 1
+                    },
+                    headers: {
+                        "User-Agent": "Tourify/1.0"
+                    },
+                    timeout: 10000
+                }
+            );
+
+            const geoData = geoResponse.data[0];
+
+            if (geoData) {
+                listing.geometry = {
+                    type: "Point",
+                    coordinates: [
+                        parseFloat(geoData.lon),
+                        parseFloat(geoData.lat)
+                    ]
+                };
+
+                await listing.save();
+
+                console.log(
+                    "Coordinates saved:",
+                    listing.geometry.coordinates
+                );
+            } else {
+                console.log(
+                    "Location not found:",
+                    listing.location,
+                    listing.country
+                );
+            }
+        } catch (err) {
+            console.log("Geocoding failed:", err.message);
+        }
+    }
+
+    console.log("Listing loaded:", listing.title);
+
     res.render("listings/show.ejs", { listing });
 };
 
@@ -71,12 +141,13 @@ module.exports.createListing = async (req, res) => {
         };
     }
 
+    // Get location coordinates
     try {
         const geoResponse = await axios.get(
             "https://nominatim.openstreetmap.org/search",
             {
                 params: {
-                    q: `${req.body.listing.location} ${req.body.listing.country}`,
+                    q: `${req.body.listing.location}, ${req.body.listing.country}`,
                     format: "json",
                     limit: 1
                 },
@@ -125,7 +196,10 @@ module.exports.renderEditListing = async (req, res) => {
     }
 
     let originalImageUrl = listing.image.url;
-    originalImageUrl = originalImageUrl.replace("/upload", "/upload/w_250");
+    originalImageUrl = originalImageUrl.replace(
+        "/upload",
+        "/upload/w_250"
+    );
 
     res.render("listings/edit.ejs", {
         listing,
@@ -153,12 +227,13 @@ module.exports.updateListing = async (req, res) => {
         return res.redirect("/");
     }
 
+    // Update location coordinates
     try {
         const geoResponse = await axios.get(
             "https://nominatim.openstreetmap.org/search",
             {
                 params: {
-                    q: `${req.body.listing.location} ${req.body.listing.country}`,
+                    q: `${listing.location}, ${listing.country}`,
                     format: "json",
                     limit: 1
                 },
